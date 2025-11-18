@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidatos a Silencio Positivo - CABA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 1. LIBRERÍA DE GRÁFICOS CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 2. PLUGIN PARA MOSTRAR LABELS SOBRE LOS GRÁFICOS -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Firebase SDKs (versiones de compatibilidad) -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+    <!-- 3. FUENTE ACTUALIZADA SEGÚN MANUAL DE MARCA -->
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .tramite.aprobado {
+            background-color: #dcfce7 !important; /* Tailwind green-100 */
+            border-left: 4px solid #22c55e; /* Tailwind green-500 */
+        }
+        .tramite.desaprobado {
+            background-color: #fee2e2 !important; /* Tailwind red-100 */
+            border-left: 4px solid #ef4444; /* Tailwind red-500 */
+        }
+        .tramite.aprobado:hover {
+            background-color: #bbf7d0 !important; /* green-200 */
+        }
+        .tramite.desaprobado:hover {
+            background-color: #fecaca !important; /* red-200 */
+        }
+        body {
+            /* 4. FUENTE ACTUALIZADA SEGÚN MANUAL DE MARCA */
+            font-family: 'Archivo', sans-serif;
+            background-color: #f1f5f9; /* Color de fondo gris claro de Tailwind */
+        }
+        /* Estilo para scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Ocultar flechas en input number */
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+        /* Estilos para el Modal de Bienvenida */
+        #welcome-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #welcome-modal {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 90%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <!-- Modal de Bienvenida -->
+    <div id="welcome-modal-overlay">
+        <div id="welcome-modal">
+            <h2 class="text-2xl font-bold text-[#153244] mb-4">Identificación de Usuario</h2>
+            <p class="text-slate-600 mb-6">Por favor, ingresa tus datos para registrar tus cambios.</p>
+            <div class="space-y-4">
+                <div>
+                    <label for="input-nombre" class="block text-sm font-medium text-slate-700 mb-1">Nombre y Apellido</label>
+                    <input type="text" id="input-nombre" placeholder="Ej: Juan Pérez" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-[#153244] focus:ring-[#8DE2D6]">
+                </div>
+                <div>
+                    <label for="input-jurisdiccion" class="block text-sm font-medium text-slate-700 mb-1">Jurisdicción / Ministerio</label>
+                    <select id="input-jurisdiccion" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-[#153244] focus:ring-[#8DE2D6]">
+                        <option value="" disabled selected>Selecciona una opción</option>
+                        <option value="MINF">MINF</option>
+                        <option value="SECGVC">SECGVC</option>
+                        <option value="AJG">AJG</option>
+                        <option value="MJUS">MJUS</option>
+                        <option value="MEPHU">MEPHU</option>
+                        <option value="AVJG">AVJG</option>
+                        <option value="JGM">JGM</option>
+                        <option value="MSEG">MSEG</option>
+                        <option value="MDEC">MDEC</option>
+                        <option value="OTRO">OTRO</option>
+                    </select>
+                </div>
+                <button id="start-button" class="w-full bg-[#153244] text-white font-bold py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors">
+                    Comenzar a Clasificar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Encabezado -->
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4 md:px-8 py-4">
+            <!-- 5. TÍTULO CON COLOR AZUL OSCURO DE MARCA -->
+            <h1 class="text-3xl font-bold text-[#153244]">Candidatos a Silencio Positivo (CABA)</h1>
+            <p class="text-slate-600 mt-1">Dashboard de trámites registrales, declarativos y de baja complejidad.</p>
+        </div>
+    </header>
+
+    <!-- Contenido Principal Reestructurado -->
+    <main class="container mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+        <!-- Columna Izquierda (KPIs Verticales) -->
+        <div class="lg:col-span-1 space-y-6 lg:sticky top-[105px]">
+            <div id="kpi-stack-container" class="space-y-4">
+                <!-- KPIs generados por JS se insertarán aquí -->
+            </div>
+        </div>
+        
+        <!-- Columna Central (Lista y Filtros) -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Filtros -->
+            <div class="bg-white p-5 rounded-xl shadow-md">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="filtro-jurisdiccion" class="block text-sm font-medium text-slate-700 mb-1">Jurisdicción</label>
+                        <select id="filtro-jurisdiccion" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-[#153244] focus:ring-[#8DE2D6]">
+                            <option value="Todos">Todas las Jurisdicciones</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filtro-tipo" class="block text-sm font-medium text-slate-700 mb-1">Tipo de Trámite</label>
+                        <select id="filtro-tipo" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-[#153244] focus:ring-[#8DE2D6]">
+                            <option value="Todos">Todos los Tipos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filtro-nombre" class="block text-sm font-medium text-slate-700 mb-1">Buscar por Nombre</label>
+                        <input type="text" id="filtro-nombre" placeholder="Ej: Renovación, Inscripción..." class="w-full rounded-lg border-slate-300 shadow-sm focus:border-[#153244] focus:ring-[#8DE2D6]">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Trámites -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="p-5 border-b border-slate-200">
+                    <h2 class="text-xl font-semibold text-[#153244]">Listado de Trámites</h2>
+                </div>
+                <div id="lista-tramites-container" class="h-[800px] overflow-y-auto">
+                    <!-- Contenido generado por JS -->
+                    <p id="no-results" class="text-slate-500 p-6 text-center hidden">No se encontraron trámites que coincidan con los filtros.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha (Widgets de Gráficos y Progreso) -->
+        <div class="lg:col-span-1 space-y-6 lg:sticky top-[105px]">
+            
+            <!-- Widget Total General -->
+            <div class="bg-[#153244] p-6 rounded-xl shadow-lg text-white">
+                <h3 class="text-lg font-semibold opacity-90">Total de Trámites Identificados</h3>
+                <div id="total-count" class="text-6xl font-bold mt-2">
+                    <!-- Conteo generado por JS -->
+                </div>
+            </div>
+
+            <!-- Widget Progreso de Clasificación -->
+            <div class="bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-[#153244] mb-4">Progreso de Clasificación</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-sm font-medium">
+                        <span class="text-green-600">Verdaderos (✓): <span id="progress-aprobados">0</span></span>
+                        <span class="text-red-600">Falsos (✗): <span id="progress-rechazados">0</span></span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden flex">
+                        <div id="progress-bar-aprobados" class="bg-green-500 h-4 transition-all duration-500" style="width: 0%"></div>
+                        <div id="progress-bar-rechazados" class="bg-red-500 h-4 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="text-center text-sm text-slate-600 font-medium">
+                        <span id="progress-total">0</span> de <span id="progress-max">301</span> clasificados
+                        (<span id="progress-percentage">0.0%</span>)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget Últimos Cambios -->
+            <div class="bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-[#153244] mb-4">Últimos 5 Cambios</h3>
+                <div id="ultimos-cambios-container" class="space-y-4">
+                    <!-- Cambios generados por JS se insertarán aquí -->
+                </div>
+            </div>
+
+            <!-- Widget Historial de Cambios -->
+            <div class="bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-[#153244] mb-4">Historial General de Cambios</h3>
+                <div id="historial-container" class="h-96 overflow-y-auto space-y-4 pr-2">
+                    <!-- Historial generado por JS se insertará aquí -->
+                </div>
+            </div>
+
+            <!-- Widget Gráfico por Jurisdicción -->
+            <div class="bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-[#153244] mb-4">Trámites por Jurisdicción (%)</h3>
+                <div class="h-80 relative">
+                    <canvas id="chart-jurisdiccion"></canvas>
+                </div>
+            </div>
+
+            <!-- Widget Gráfico por Tipo de Trámite -->
+            <div class="bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-[#153244] mb-4">Trámites por Tipo (%)</h3>
+                <div class="h-80 relative">
+                     <canvas id="chart-tipo"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Firebase Configuration ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBc-Hj6GZAWhwyHvLXDoska3nEdXRXrGUk",
+            authDomain: "silenciopositivo-3b2ed.firebaseapp.com",
+            projectId: "silenciopositivo-3b2ed",
+            storageBucket: "silenciopositivo-3b2ed.firebasestorage.app",
+            messagingSenderId: "853209082635",
+            appId: "1:853209082635:web:471084570a03382f79d00e",
+            measurementId: "G-BN0FGVN1XH"
+        };
+
+        // --- Firebase Initialization (Compat Version) ---
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const statusesDocRef = db.collection("tramiteStatuses").doc("live");
+
+        // --- Local State Cache ---
+        let tramiteStatuses = {};
+
+        // --- State Management (now with Firebase) ---
+        async function setTramiteStatus(tramiteId, status) {
+            const tramiteIndex = parseInt(tramiteId.split('-')[1]);
+            const tramite = tramites[tramiteIndex];
+            const currentStatusInfo = tramiteStatuses[tramiteId];
+            
+            const newStatusData = { ...(currentStatusInfo || {}) };
+
+            if (currentStatusInfo?.status === status) {
+                delete newStatusData.status;
+            } else {
+                newStatusData.status = status;
+            }
+            
+            newStatusData.user = currentUser;
+            newStatusData.timestamp = firebase.firestore.FieldValue.serverTimestamp();
+
+            try {
+                await statusesDocRef.set({ [tramiteId]: newStatusData }, { merge: true });
+
+                if (newStatusData.status) {
+                     const changesCollection = db.collection("changes");
+                     await changesCollection.add({
+                         tramiteId: tramiteId,
+                         tramiteNombre: tramite.nombre,
+                         newStatus: newStatusData.status,
+                         user: currentUser,
+                         timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                     });
+                }
+            } catch (error) {
+                console.error("Error writing to Firestore: ", error);
+                alert("Error al guardar el estado. Por favor, inténtalo de nuevo.");
+            }
+        }
+
+        // --- Base de Datos de Trámites ---
+        const tramites = [
+            // ... (la lista de trámites no cambia)
+            // --- INICIO 106 TRÁMITES ORIGINALES (modificados) ---
+            { nombre: "BAJA DE MATRICULA PARA ADMINISTRADORES DE CONSORCIOS", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO PUBLICO DE ADMINISTRADORES DE CONSORCIO", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "RENOVACION DE MATRICULA PARA ADMINISTRADORES DE CONSORCIOS", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INFORMACIÓN SUMARIA DE CERTIFICADO DE POBREZA CON RADICACIÓN", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "REGISTRO DE FIRMAS MEDICAS", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "DECLARACION JURADA ANUAL DE EMPRESAS DE SERVICIOS FUNEBRES", jurisdiccion: "AJG", tipo: "Declaracion" },
+            { nombre: "REGISTRO DE ORGANIZACIONES NO GUBERNAMENTALES", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO DE ENTIDADES OBSERVADORAS DEL CONSEJO DE PLANEAMIENTO ESTRATEGICO", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL MAILING ADHESION A LA BASE DE DATOS DE DGCULTO", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE LAS ORGANIZACIONES DE ACCION COMUNITARIA", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "PRESENTACION DE DECLARACION JURADA ANUAL PARA ADMINISTRADORES DE CONSORCIOS", jurisdiccion: "AJG", tipo: "Declaracion" },
+            { nombre: "SOLICITUD DE COPIA DE DOCUMENTACIÓN ARCHIVADA DE PARTIDAS", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE ENTIDADES MIEMBROS DEL CONSEJO DE PLANEAMIENTO ESTRATEGICO", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION REGISTRO DE MEDIOS VECINALES", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "REINSCRIPCION REGISTRO DE MEDIOS VECINALES", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO PERMANENTE DE AUDITORES Y CONSULTORES EXTERNOS", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "DESAFECTACION DE LA LICENCIA DE TAXI POR BAJA VOLUNTARIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DESAFECTACION DE LA LICENCIA DE TAXI POR VENCIMIENTO DEL MODELO DEL VEHICULO", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO UNICO DE TRANSPORTE DE MENSAJERIA URBANA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "INCORPORACION DE DOCUMENTACION EN EXPEDIENTES DE LA AGENCIA DE PROTECCION AMBIENTAL", jurisdiccion: "AVJG", tipo: "Servicio" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE PROFESIONALES DE IMPACTO ACUSTICO", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE PROPIETARIOS DE PERROS POTENCIALMENTE PELIGROSOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "RENOVACION EN EL REGISTRO DE PROPIETARIOS DE PERROS POTENCIALMENTE PELIGROSOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE CONSULTORAS DE IMPACTO AMBIENTAL", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE PROFESIONALES DE IMPACTO AMBIENTAL", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION VIRTUAL EN EL REGISTRO DE ACTIVIDADES CONTAMINANTES POR RUIDO Y VIBRACIONES", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE OPERADORES DE ACEITES VEGETALES USADOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE TRANSPORTISTAS DE ACEITES VEGETALES USADOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE TRANSPORTISTA DE ROPA HOSPITALARIA", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "RENOVACION DEL REGISTRO DE LAVADEROS DE ROPA HOSPITALARIA", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE LAVADEROS DE ROPA HOSPITALARIA", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL PROGRAMA EMBAJADORES VERDES", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN LA RED DE ECONOMIA CIRCULAR", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "REGISTRO DE ACOMPANANTES PERSONALES NO DOCENTES (APND) MAESTRAS/OS Y PROFESORAS/ES DE APOYO", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE GENERADORES DE FUENTES FIJAS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "RENOVACION DEL REGISTRO DE GENERADORES DE FUENTES FIJAS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "ACTUALIZACION EN EL REGISTRO DE PROFESIONALES DE IMPACTO AMBIENTAL", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "ACTUALIZACION EN EL REGISTRO DE PROFESIONALES DE IMPACTO ACUSTICO", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE GENERADORES DE ACEITES VEGETALES USADOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "RENOVACION EN EL REGISTRO DE TRANSPORTISTAS DE RESIDUOS PATOGENICOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "HOMOLOGACION DEL REGISTRO DE TRANSPORTISTAS DE RESIDUOS PATOGENICOS", jurisdiccion: "AVJG", tipo: "Registro" },
+            { nombre: "SOLICITUD DE RUBRICA - HABILITACION DE LIBROS ESPECIALES", jurisdiccion: "MJUS", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE RUBRICA DE DOCUMENTACION LABORAL PARA PYMES Y EMPLEADORES CON 9 TRABAJADORES O MENOS", jurisdiccion: "MJUS", tipo: "Servicio" },
+            { nombre: "RUBRICA DIGITAL DE DOCUMENTACION LABORAL", jurisdiccion: "MJUS", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE CERTIFICADO DE DEUDOR ALIMENTARIO", jurisdiccion: "MJUS", tipo: "Servicio" },
+            { nombre: "INSCRIPCION AL REGISTRO PUBLICO DE CONTRATOS DE FIDEICOMISOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "RENOVACION DEL REGISTRO PUBLICO DE PRODUCTORES DE EVENTOS MASIVOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO NACIONAL DE ESTABLECIMIENTOS (RNE)", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO NACIONAL DE PRODUCTOS ALIMENTICIOS (RNPA)", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "MODIFICACIONES DE ROTULOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "REINSCRIPCION EN EL REGISTRO DE CAPACITADORES EXTERNOS DE MANIPULADORES DE ALIMENTOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE CAPACITADORES EXTERNOS DE MANIPULADORES DE ALIMENTOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE EMPRESAS DE LIMPIEZA DE CAMPANAS, CONDUCTOS Y AFINES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE EMPRESAS DEMOLEDORAS Y EXCAVADORAS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "REINSCRIPCION EN EL REGISTRO DE EMPRESAS DEMOLEDORAS Y EXCAVADORAS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "RENOVACION DEL PERMISO PARA EMPRESAS CONSERVADORAS DE ELEVADORES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO DE EMPRESAS CONSERVADORES DE ELEVADORES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE FABRICANTES, REPARADORES E INSTALADORES DE INSTALACIONES FIJAS CONTRA INCENDIOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "REINSCRIPCION EN EL REGISTRO DE FABRICANTES, REPARADORES E INSTALADORES DE INSTALACIONES FIJAS CONTRA INCENDIOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE FABRICANTES, REPARADORES Y RECARGADORES DE EXTINTORES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO PUBLICO DE PRODUCTORES DE EVENTOS MASIVOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "SOLICITUD DE BAJA DE HABILITACION COMERCIAL", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "RENOVACION AL REGISTRO PUBLICO DE LUGARES BAILABLES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "RENOVACIÓN, ACTUALIZACIÓN AL REGISTRO PÚBLICO DE CONTRATOS DE FIDEICOMISOS", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION REGISTRO DE EMPLEADORES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "ACTUALIZACION, RECTIFICACION Y/O MODIFICACION DE DATOS REGISTRO DE EMPLEADORES", jurisdiccion: "MJUS", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE TRANSPORTADORES DE MATERIALES ARIDOS Y AFINES", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "ACTUALIZACION EN EL REGISTRO DE TRANSPORTADORES DE MATERIALES ARIDOS Y AFINES", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "ACTUALIZACION EN EL REGISTRO DE PERSONAS AUTORIZADAS PARA APERTURAS EN VIA PUBLICA", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "RENOVACION EN EL REGISTRO DE PERSONAS AUTORIZADAS PARA APERTURAS EN VIA PUBLICA", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE PERSONAS AUTORIZADAS PARA APERTURAS EN VIA PUBLICA", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE GENERADORES ESPECIALES DE RESIDUOS SOLIDOS URBANOS PARA FRACCION SECOS", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN LA NOMINA DE TRANSPORTISTAS DE RESIDUOS SOLIDOS URBANOS PARA FRACCION SECOS", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE INSTALADOR O MATRICULADO PUBLICITARIO", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "RENOVACION O ACTUALIZACION EN EL REGISTRO DE INSTALADOR O MATRICULADO PUBLICITARIO", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE POSTULANTES DE FERIAS ITINERANTES DE INTERES SOCIAL (FIIS) Y FIIS BARRIO 31", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE POSTULANTES DE FERIAS ITINERANTES DE ABASTECIMIENTO BARRIAL Y FERIAS ESPECIALES", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE POSTULANTES PARA CENTROS DE ABASTECIMIENTO BARRIAL", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE POSTULANTES DEL MERCADO DE LAS PULGAS", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "REGISTRO PUBLICO DE ARMADORES", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE POSTULANTES PARA VENTA DE ALIMENTOS EN LA VIA PUBLICA", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "RENOVACION DE PERMISO DE VENTA DE ALIMENTOS EN LA VIA PUBLICA", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            { nombre: "INSCRIPCION EN LA NOMINA DE CENTROS DE SELECCIÓN", jurisdiccion: "MEPHU", tipo: "Registro" },
+            { nombre: "SOLICITUD DE PERMISO PARA INSTALAR PUESTO DE DIARIOS O FLORES", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            { nombre: "SOLICITUD DE PERMISO NUEVO- VENTA DE ALIMENTOS EN LA VIA PUBLICA", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            { nombre: "SOLICITUD DE PERMISO PARA PIROTECNIA EN EL ESPACIO PUBLICO", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            { nombre: "TRANSFERENCIA DE TITULARIDAD DE INSTALACION", jurisdiccion: "JGM", tipo: "Registro" },
+            { nombre: "CONSULTA DE USOS - VISADO DE ANUNCIO PUBLICITARIO (FRONTAL, SALIENTE) MARQUESINA Y/O TOLDOS", jurisdiccion: "JGM", tipo: "Servicio" },
+            { nombre: "INSCRIPCION AL REGISTRO DE PROFESIONALES DE OBRAS Y CATASTRO", jurisdiccion: "JGM", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO DEL AUTODROMO", jurisdiccion: "JGM", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO PUBLICO DE GUARDAVIDAS", jurisdiccion: "JGM", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO UNICO DE INSTITUCIONES DEPORTIVAS", jurisdiccion: "JGM", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE PROFESIONALES DE SISTEMAS DE AUTOPROTECCION", jurisdiccion: "MSEG", tipo: "Registro" },
+            { nombre: "REINSCRIPCION EN EL REGISTRO DE PROFESIONALES DE SISTEMAS DE AUTOPROTECCION", jurisdiccion: "MSEG", tipo: "Registro" },
+            { nombre: "INSCRIPCION AL REGISTRO DE EMPRESAS DE SERVICIOS DE EMERGENCIAS", jurisdiccion: "MSEG", tipo: "Registro" },
+            { nombre: "DECLARACION DE CONTRATOS ENTRE LOCALES BAILABLES Y EMPRESAS DE SERVICIOS DE EMERGENCIAS", jurisdiccion: "MSEG", tipo: "Declaracion" },
+            { nombre: "SOLICITUD DE INFORME TÉCNICO SOBRE INSPECCIÓN DE FINCA", jurisdiccion: "MSEG", tipo: "Servicio" },
+            { nombre: "SOLICITUD CIUDADANO - CERTIFICADO DE COMPACTACION", jurisdiccion: "MSEG", tipo: "Servicio" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE PRESTADORES TURISTICOS", jurisdiccion: "MDEC", tipo: "Registro" },
+            { nombre: "RENOVACION DE CREDENCIAL DE GUIAS DE TURISMO DE SITIO", jurisdiccion: "MDEC", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE GUIAS DE TURISMO DE SITIO", jurisdiccion: "MDEC", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE ALQUILERES TEMPORARIOS", jurisdiccion: "MDEC", tipo: "Registro" },
+            { nombre: "SOLICITUD DE RUBRICA DEL LIBRO DE PASAJEROS PARA ALOJAMIENTOS TURISTICOS", jurisdiccion: "MDEC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE PERMISO PARA LA INSTALACION DE ANDAMIOS EN EL ESPACIO PUBLICO", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            { nombre: "SOLICITUD DE PERMISO DE ANUNCIO PUBLICITARIO", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            { nombre: "AMPLIACION DEL PERMISO DE USO DEL ESPACIO PUBLICO PARA MOBILIARIO EN AREAS GASTRONOMICAS", jurisdiccion: "MEPHU", tipo: "Permiso" },
+            // --- FIN 106 TRÁMITES ORIGINALES ---
+
+            // --- INICIO DE 200 TRÁMITES ADICIONALES (ahora 195) ---
+            // SECGVC (DGRC - Registro Civil y otros)
+            { nombre: "Resoluciones Urbanas - Pinturas", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "Resoluciones Urbanas - Retiro objeto deshuso", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "Resoluciones Urbanas - Hidrol,Pegat,Otro", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "DNI- ACTUALIZACION DE MENOR EXTRANJERO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "DNI- ACTUALIZACION DE MENOR", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "DNI- ACTUALIZACION DE MAYOR EXTRANJERO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "DNI- ACTUALIZACION DE MAYOR", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "CONSTANCIA DE DOMICILIO", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE CERTIFICADOS NEGATIVOS DE NACIMIENTOS Y DE INFORMES NEGATIVOS...", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE INSANIAS ARCHIVADAS...", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "CARGA EN RCE DE LAS ACTAS DE NACIMIENTO QUE POR CAIDAS DE SADE...", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE DOCUMENTACION ARCHIVADA Y COPIAS DE ACTAS REQUERIDAS POR LA DG", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE DOCUMENTACION ARCHIVADA Y COPIAS DE ACTAS REQUERIDAS POR DIVERSAS INSTITUCIONES Y CIUDADANOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE DOCUMENTACION ARCHIVADA REQUERIDAS POR DIVERSAS INSTITUCIONES Y CIUDADANOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE PARTIDAS CERTIFICADAS REQUERIDAS POR DIVERSAS INSTITUCIONES Y CIUDADANOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE DOCUMENTACION ARCHIVADA REQUERIDAS POR DIVERSAS INSTITUCIONES", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "EXPEDICION DE COPIAS DE ACTAS DE NACIMIENTO/MATRIMONIO/DEFUNCION", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "CERTIFICADO DE CONVIVENCIA POST MORTEM", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE LICENCIAS POR TRAMITACION VIA ADMINISTRATIVA", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD LICENCIA DE CREMACION", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD LICENCIA DE INHUMACION", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "INSCRIPCION DE NACIMIENTOS - FUERA DE TERMINO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE NACIMIENTOS - PRESENCIAL", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE NACIMIENTOS - NACIMIENTOS A DISTANCIA DELEGACIONES", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE NACIMIENTOS - COMUNICACION NACIMIENTO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE DEFUNCION A DISTANCIA", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DEFUNCION FUERA DE TERMINO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "AUTORIZACION DE VIAJE AL INTERIOR", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "CERTIFICADO DE DOMICILIO PARA EXTRANJEROS SIN DNI", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "INSCRIBIR CAMBIOS DE GENERO DE ACTAS REGISTRADAS EN CABA", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE UNIONES CONVIVENCIALES Y PACTOS DE CONVIVENCIA NOTARIALES", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "RECTIFICACION DE PARTIDAS POR ADICION DEL APELLIDO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "RECTIFICACION DE PARTIDAS POR ERRORES U OMISIONES", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE RECONOCIMIENTOS NOTARIALES O REALIZADOS ANTE EL MINISTERIO PUBLICO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE ACTAS CONSULARES DE NACIMIENTO, RECONOCIMIENTO Y DEFUNCION", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "UNION CIVIL CONVIVENCIAL CON AUDIENCIA ONLINE", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "UNION CIVIL CONVIVENCIAL CON AUDIENCIA PRESENCIAL", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "CELEBRACION DE MATRIMONIOS EN LA SEDE CENTRAL DEL REGISTRO CIVIL O EN SEDES COMUNALES", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE RESERVA DE TURNO PARA MATRIMONIOS EN LUGARES EMBLEMATICOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE RESERVA DE TURNO PARA MATRIMONIOS EN DOMICILIO PRIVADOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "CERTIFICACION DE RECURSO LIMITADOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE CERTIFICADO DE UNION CIVIL CONVIVENCIAL", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE FIRMAS PARA MEDICOS CON MATRICULA NACIONAL", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "SOLICITUD DE INCORPORACION DE TERCEROS A TU OBRA SOCIAL", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DEL CERTIFICADO DE CONVIVENCIA POST-MORTEM", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "AUTORIZACION DE VIAJE AL EXTERIOR PARA MENORES DE 18 ANOS", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "ACTUALIZACION Y VALIDACION INFORMACION PERSONAL EN EL REGISTRO CIVIL", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "CONSTANCIA DE ULTIMO DOMICILIO EN DNI", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE RECTIFICACION DE GENERO Y PRENOMBRE EN PARTIDA DE NACIMIENTO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "SOLICITUD DE CERTIFICADO DE SUPERVIVENCIA POR APODERADO", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE CERTIFICADO DE SUPERVIVENCIA", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "INSCRIPCION ADMINISTRATIVA DE NACIMIENTOS SIN CERTIFICADO MEDICO DE PARTO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE NACIMIENTOS SIN ASISTENCIA MEDICA", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION ADMINISTRATIVA DE NACIMIENTOS FUERA DE TERMINO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE NACIMIENTOS EN CENTROS DE SALUD SIN DELEGACION DE RC", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "SOLICITUD DE RECONOCIMIENTO DE HIJOS O HIJAS BIOLOGICOS", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE DEFUNCION FETAL PARA HOSPITALES PRIVADOS", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION EN EL REGISTRO DE DEFUNCION PARA HOSPITALES PRIVADOS", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE DEFUNCION EN HOSPITALES PUBLICOS", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE DEFUNCION PARA EMPRESAS FUNERARIAS Y MEDICOS PARTICULARES", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE PARTIDAS DE NACIMIENTO, RECONOCIMIENTO O DEFUNCION DE EXTRANA JURISDICCION...", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION PRESENCIAL DE DIVORCIO EN PARTIDA DE MATRIMONIO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE REGIMEN PATRIMONIAL POSTERIOR AL MATRIMONIO", jurisdiccion: "SECGVC", tipo: "Registro" },
+            { nombre: "SOLICITUD DE DISOLUCION DE UNION CIVIL CONVIVENCIAL", jurisdiccion: "SECGVC", tipo: "Servicio" },
+            { nombre: "ACTUALIZACION DE PARTIDA POR INCLUSION PARENTESCO PATERNO", jurisdiccion: "SECGVC", tipo: "Registro" },
+
+            // AJG
+            { nombre: "SOLICITUD DE ONG AL CPE", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "ACTUALIZACION AL REGISTRO ENTIDADES MIEMBROS / OBSERVADORES COPE", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "ACTUALIZACION AL REGISTRO DE ENTIDADES MIEMBROS Y OBSERVADORAS DEL CONSEJO DE PLANEAMIENTO ESTRATEGICO", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "ELECCION VEEDORES REGISTRO DE MEDIOS VECINALES", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "ADHESION A NOTIFICACION DIGITAL", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "PUBLICACION DE EDICTO PARTICULAR", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "PUBLICACION DE EDICTO DE ACTOS ADMINISTRATIVOS DE EXTRANA JURISDICCION", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "PUBLICACION DE CONVOCATORIA A ASAMBLEA, CITACIONES, NOTIFICACIONES E INTIMACIONES", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "PUBLICACION DE EDICTO DE DISOLUCION DE UNION CIVIL", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "PUBLICACION DE EDICTO DE RETIROS DE RESTOS Y REDUCCIONES", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "RENOVACION EN EL REGISTRO UNICO DE ASPIRANTES A GUARDA CON FINES ADOPTIVOS (RUAGA)", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "SISTEMA DE ACOGIMIENTO FAMILIAR TRANSITORIO", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "INSCRIPCION DE REFERENTES AFECTIVOS AL PROGRAMA ABRAZAR", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "REGISTRO UNICO DE ASPIRANTES A GUARDA CON FINES ADOPTIVOS (RUAGA)", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "REGISTRO DE TRAMITES RELACIONADOS A INCUMPLIMIENTO DE NORMATIVA POR PARTE DE LOS MANDATARIOS JUDICIALES", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "SOLICITUD DE VISITAS GUIADAS A LUGARES DE CULTO", jurisdiccion: "AJG", tipo: "Servicio" },
+            { nombre: "ACTUALIZACION DE DATOS DE ARRENDATARIOS DE NICHOS DE CEMENTERIOS", jurisdiccion: "AJG", tipo: "Registro" },
+            { nombre: "ADHESION A NOTIFICACION DIGITAL", jurisdiccion: "AJG", tipo: "Servicio" },
+
+            // MINF
+            { nombre: "RESERVA DE ESPACIO DE ESTACIONAMIENTO PARA PERSONAS CON DISCAPACIDAD", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "SOLICITUD PARA PROHIBIR EL ESTACIONAMIENTO", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "RESERVA DE ESPACIO PARA ASCENSO Y DESCENSO", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "PERMISO ESPECIAL DE ESTACIONAMIENTO-TARJETA CONTROL", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "ALTA DE CONDUCTOR EN BA TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "SOLICITUD DE PERMISO DE PUBLICIDAD EN LUNETAS EN TAXIS", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "DENUNCIA DE FALLECIMIENTO DEL TITULAR DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "NOMBRAMIENTO DE UN NUEVO TITULAR DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "SOLICITUD DE CAMBIO DE CARATULA DE TAXIS", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "PRESENTACION ANTE EL RUTAX CON DOCUMENTO NACIONAL DE IDENTIDAD PARA TAXISTAS", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "RESERVA DE PUESTO DE TRABAJO DE TAXIS", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE DENUNCIA POLICIAL FUERA DE PLAZO PARA TAXIS", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "SOLICITUD DE PRORROGA PARA LA HABILITACION DE AGENCIA DE REMISES", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "PERMISO DE ACCESO A TERMINALES DE COMBIS PARA EMPRESAS", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "PERMISO PARA USAR EL CORREDOR DEL METROBUS EN LA AU 25 DE MAYO", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "RESERVA DE ESPACIO DE ESTACIONAMIENTO PARA EMBAJADAS Y CONSULADOS", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "PERMISO DE INGRESO A CARRILES EXCLUSIVOS DE AV. CORDOBA", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "SOLICITUD DE INSTALACION DE BICICLETEROS", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "ALTA DE VERIFICACION TECNICA VEHICULAR DE UNA UNIDAD INSCRIPTA EN EL RUTAP.", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "PRESENTACION DE NOMINAS DE PERSONAL.", jurisdiccion: "MINF", tipo: "Obligacion" },
+            { nombre: "PRESENTACION DE DECLARACIONES JURADAS DE SEGUROS (RUTAP).", jurisdiccion: "MINF", tipo: "Obligacion" },
+            { nombre: "BAJA DE UN VEHICULO (EN EL PARQUE DE UNA EMPRESA Y ASIGNADO A UNA LINEA).", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "MODIFICACION DE DATOS BASICOS DE UN VEHICULO", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE UN VEHICULO EN EL PARQUE DE UNA EMPRESA.", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "MODIFICACION DE DATOS DE INSTALACIONES FIJAS.", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "MODIFICACION Y RENOVACION DE UNA EMPRESA INSCRIPTA EN EL RUTAP", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DECLARACION DE INSTALACIONES FIJAS PARA EMPRESAS DE COLECTIVOS", jurisdiccion: "MINF", tipo: "Obligacion" },
+            { nombre: "INSCRIPCION DE UNA EMPRESA AL RUTAP", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "FABRICANTES Y/O REPARADORES DE RELOJ TAXI- RENOVACION", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "FABRICANTES Y/O REPARADORES DE RELOJ TAXI- ALTA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RES 297. TRANSFERENCIA VENCIDA", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "EXTENSION DE PLAZOS VENCIDOS", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "AUTOMOVIL DE ALQUILER CON TAXIMETRO-PRORROGA DE 180 DIAS POR TRAMITE SUCESORIO", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "AUTOMOVIL DE ALQUILER CON TAXIMETRO-FALTA DE PRESTACION DE SERVICIO", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "AUTOMOVIL DE ALQUILER CON TAXIMETRO-ALTA DE VEHICULO A NOMBRE DE OTRO TITULAR...", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION EXTEMPORANEA DE LICENCIAS DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE CONDUCTOR DE VEHICULO DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE CONDUCTOR DE VEHICULO DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE CONDUCTOR DE VEHICULO DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE VEHICULO DE TRANSPORTE DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE PERMISOS DE TRANSPORTE DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE PERMISOS DE TRANSPORTE DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE PERMISOS DE TRANSPORTE DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DENUNCIA DE ROBO DE MOTOVEHICULO DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA POR ROBO DE MOTOVEHICULO DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE MOTOVEHICULO DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE MOTOVEHICULO DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION POR MODIFICACION DE CONDICIONES DE REPARTIDOR DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA VOLUNTARIA DE REPARTIDOR DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE REPARTIDOR DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE REPARTIDOR DE RUTRAMUR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA VOLUNTARIA DE OPERADOR DIGITAL", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION POR MODIFICACIONES DE CONDICIONES DE PRESTADOR TRADICIONAL...", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION ANUAL DE PRESTADOR TRADICIONAL Y OPERADOR DIGITAL", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE PRESTADOR TRADICIONAL Y OPERADOR DIGITAL", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "CAMBIO DE MATERIAL RODANTE DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA PARA ACOMPANANTES DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA PARA CONDUCTORES DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE VEHICULO AFECTADO AL SERVICIO DE TRANSPORTE DE ESCOLARES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE HABILITACION DE ESCOLARES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DUPLICADO DE HABILITACION DE ESCOLARES", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "RENOVACION DE HABILITACION DE ESCOLARES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE HABILITACION DE ESCOLARES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE CONDUCTORES DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE CONDUCTORES DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DUPLICADO DE CONDUCTORES DE REMISES", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "ALTA DE CONDUCTORES DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE PERMISOS Y HABILITACIONES PARA ACTIVIDADES DE RADIO-REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "OTORGAMIENTO DE PERMISOS Y HABILITACIONES PARA ACTIVIDADES DE RADIO-REMISES", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "BAJA DE HABILITACION DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DUPLICADO DE HABILITACION DE REMISES", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "RENOVACION DE HABILITACION DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE HABILITACION DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE CONDUCTOR VINCULADO AL SERVICIO DE DESPACHO DE VIAJES...", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE CONDUCTOR VINCULADO AL SERVICIO DE DESPACHO DE VIAJES...", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE PRESTADOR DE DESPACHO DE VIAJES PARA OFRECER CARTELERIA EXTERNA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE CONDUCTOR VINCULADO AL SERVICIO DE DESPACHO DE VIAJES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE CONDUCTOR VINCULADO AL SERVICIO DE DESPACHO DE VIAJES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION ANUAL DEL PERMISO DE PRESTADOR DE DESPACHO DE VIAJES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "OTORGAMIENTO DE PERMISO DE PRESTADOR DE DESPACHO DE VIAJES", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "BAJA DE MANDATARIAS DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DUPLICADO DE MANDATARIAS DE TAXI", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "CAMBIO DE MATERIAL (COMPLETO Y RELOJ) DE TAXI", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "AFECTACION DE VEHICULO AL SERVICIO DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DESAFECTACION DE LA LICENCIA DE TAXI POR TRANSFERENCIA POR FALLECIMIENTO O CESION...", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DESAFECTACION DE LA LICENCIA DE TAXI POR CAMBIO DE VEHICULO", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "TRANSFERENCIAS DE LICENCIAS DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE LICENCIAS DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE LICENCIA DE TAXIS", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE LICENCIA DE TAXIS", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE CONDUCTOR DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DUPLICADO DE CONDUCTOR DE TAXI", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "RENOVACION DE CONDUCTORES DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE CONDUCTORES DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE VEHICULO DE TRANSPORTE DE FANTASIA", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION PARA ACOMPANANTES DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION PARA CONDUCTORES DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "HABILITACIONES PARA ACOMPANANTES DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "HABILITACIONES PARA CONDUCTORES DE TRANSPORTE ESCOLAR", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE HABILITACION DE AGENCIA DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE AGENCIA DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "ALTA DE AGENCIA DE REMISES", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RENOVACION DE MANDATARIAS DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "DESAFECTACION DE LA LICENCIA DE TAXI POR ROBO/HURTO", jurisdiccion: "MINF", tipo: "Servicio" },
+            { nombre: "ALTA DE MANDATARIAS DE TAXI", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE INSTRUCTOR PARA LAS ACADEMIAS DE CONDUCCION", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE ACADEMIAS DE CONDUCCION", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "BAJA DE VEHICULO DE ACADEMIA DE CONDUCCION", jurisdiccion: "MINF", tipo: "Registro" },
+            { nombre: "RESERVA DE ESPACIO PARA TRANSPORTE DE CAUDALES", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "PERMISO DE ACCESO A ZONAS PEATONALES POR USO DE COCHERA", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "PERMISO PARA ACCESO A TERMINALES DE COMBIS", jurisdiccion: "MINF", tipo: "Permiso" },
+            { nombre: "REGISTRO LEY N104 ACCESO A LA INFORMACION", jurisdiccion: "MINF", tipo: "Servicio" }
+            // --- FIN DE 200 TRÁMITES ADICIONALES ---
+        ];
+
+        // --- Selectores del DOM ---
+        const filtroJurisdiccion = document.getElementById('filtro-jurisdiccion');
+        const filtroTipo = document.getElementById('filtro-tipo');
+        const filtroNombre = document.getElementById('filtro-nombre');
+        const listaContainer = document.getElementById('lista-tramites-container');
+        const totalCount = document.getElementById('total-count');
+        const kpiContainer = document.getElementById('kpi-stack-container');
+        const progressAprobados = document.getElementById('progress-aprobados');
+        const progressRechazados = document.getElementById('progress-rechazados');
+        const progressBarAprobados = document.getElementById('progress-bar-aprobados');
+        const progressBarRechazados = document.getElementById('progress-bar-rechazados');
+        const progressTotal = document.getElementById('progress-total');
+        const progressMax = document.getElementById('progress-max');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const ultimosCambiosContainer = document.getElementById('ultimos-cambios-container');
+
+        // --- Contextos de Gráficos (Variables Globales para los gráficos) ---
+        let chartJurisdiccionInstance = null;
+        let chartTipoInstance = null;
+
+        // --- Paleta de Colores ---
+        const chartColors = [
+            '#FFCC00', '#153244', '#8DE2D6', '#f59e0b', '#16a34a', '#7c3aed', 
+            '#dc2626', '#3C3C3B', '#60a5fa', '#f472b6', '#06b6d4', '#fef08a'
+        ];
+        const kpiColors = {
+            'Registro': 'bg-blue-600 text-white', 'Servicio': 'bg-green-600 text-white',
+            'Permiso': 'bg-yellow-600 text-white', 'Declaracion': 'bg-purple-600 text-white',
+            'Obligacion': 'bg-red-600 text-white', 'Otros': 'bg-gray-500 text-white'
+        };
+        const kpiNames = {
+            'Registro': 'Registros/Altas', 'Servicio': 'Servicios/Copias',
+            'Permiso': 'Permisos/Autoriz.', 'Declaracion': 'Declaraciones Juradas',
+            'Obligacion': 'Obligaciones/DDJJ', 'Otros': 'Otros Tipos'
+        };
+
+        // --- State Management (Firebase) ---
+        async function setTramiteStatus(tramiteId, status) {
+            const newStatuses = { ...tramiteStatuses };
+            const tramiteIndex = parseInt(tramiteId.split('-')[1]);
+            const tramite = tramites[tramiteIndex];
+            let isNewStatus = true;
+
+            if (newStatuses[tramiteId]?.status === status) {
+                delete newStatuses[tramiteId];
+                isNewStatus = false; // Es una anulación, no un nuevo estado.
+            } else {
+                newStatuses[tramiteId] = {
+                    status: status,
+                    user: currentUser,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+            }
+
+            try {
+                // 1. Actualiza el documento 'live' con el estado actual de todos los trámites
+                await statusesDocRef.set(newStatuses);
+
+                // 2. Si es un nuevo estado (no una anulación), lo registra en la colección de historial 'changes'
+                if (isNewStatus) {
+                    const changesCollection = db.collection("changes");
+                    await changesCollection.add({
+                        tramiteId: tramiteId,
+                        tramiteNombre: tramite.nombre,
+                        newStatus: status,
+                        user: currentUser,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+            } catch (error) {
+                console.error("Error writing to Firestore: ", error);
+                alert("Error al guardar el estado. Por favor, inténtalo de nuevo.");
+            }
+        }
+
+        function populateFilters() {
+            const jurisdicciones = [...new Set(tramites.map(t => t.jurisdiccion))].sort();
+            const tipos = [...new Set(tramites.map(t => t.tipo))].sort();
+            filtroJurisdiccion.innerHTML = '<option value="Todos">Todas las Jurisdicciones</option>';
+            jurisdicciones.forEach(j => {
+                const option = document.createElement('option');
+                option.value = j;
+                option.textContent = j;
+                filtroJurisdiccion.appendChild(option);
+            });
+            filtroTipo.innerHTML = '<option value="Todos">Todos los Tipos</option>';
+            tipos.forEach(t => {
+                const option = document.createElement('option');
+                option.value = t;
+                option.textContent = t;
+                filtroTipo.appendChild(option);
+            });
+        }
+
+        function renderList(tramitesToShow) {
+            listaContainer.innerHTML = '';
+            if (tramitesToShow.length === 0) {
+                const noResultsEl = document.createElement('p');
+                noResultsEl.className = "text-slate-500 p-6 text-center";
+                noResultsEl.textContent = "No se encontraron trámites que coincidan con los filtros.";
+                listaContainer.appendChild(noResultsEl);
+                return;
+            }
+            const jurisdiccionColors = {
+                'AJG': 'bg-[#153244] text-white', 'AVJG': 'bg-green-600 text-white',
+                'MINF': 'bg-orange-500 text-white', 'MJUS': 'bg-purple-600 text-white',
+                'MEPHU': 'bg-blue-500 text-white', 'JGM': 'bg-red-600 text-white',
+                'MSEG': 'bg-[#3C3C3B] text-white', 'MDEC': 'bg-pink-500 text-white',
+                'SECGVC': 'bg-[#8DE2D6] text-[#153244]', 'DEFAULT': 'bg-slate-200 text-slate-800'
+            };
+            const tipoColors = {
+                'Registro': 'bg-blue-100 text-blue-800', 'Servicio': 'bg-green-100 text-green-800',
+                'Declaracion': 'bg-yellow-100 text-yellow-800', 'Permiso': 'bg-purple-100 text-purple-800',
+                'Obligacion': 'bg-red-100 text-red-800', 'Otros': 'bg-slate-100 text-slate-800',
+                'DEFAULT': 'bg-slate-100 text-slate-800'
+            };
+
+            tramitesToShow.forEach(tramite => {
+                const originalIndex = tramites.indexOf(tramite);
+                const tramiteId = `tramite-${originalIndex}`;
+                const div = document.createElement('div');
+                div.className = 'tramite p-5 border-b border-slate-200 hover:bg-slate-50 transition-colors flex justify-between items-center';
+                div.id = tramiteId;
+
+                const statusInfo = tramiteStatuses[tramiteId];
+                const currentStatus = statusInfo?.status;
+                const justification = statusInfo?.justificacion || '';
+
+                if (currentStatus) {
+                    div.classList.add(currentStatus);
+                }
+                if (justification) {
+                    div.title = `Justificación: ${justification}`;
+                }
+
+                const contentWrapper = document.createElement('div');
+                contentWrapper.className = 'flex-grow mr-4';
+                
+                const nombre = document.createElement('p');
+                nombre.className = 'text-md font-medium text-slate-800';
+                nombre.textContent = tramite.nombre;
+                
+                const detailsWrapper = document.createElement('div');
+                detailsWrapper.className = 'flex items-center gap-4 mt-2';
+                
+                const jurisdiccion = document.createElement('span');
+                jurisdiccion.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${jurisdiccionColors[tramite.jurisdiccion] || jurisdiccionColors['DEFAULT']}`;
+                jurisdiccion.textContent = tramite.jurisdiccion;
+                
+                const tipo = document.createElement('span');
+                tipo.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tipoColors[tramite.tipo] || tipoColors['DEFAULT']}`;
+                tipo.textContent = tramite.tipo;
+
+                detailsWrapper.appendChild(jurisdiccion);
+                detailsWrapper.appendChild(tipo);
+
+                const userInfo = document.createElement('div');
+                userInfo.className = 'text-xs text-slate-500 mt-1';
+                if (statusInfo?.user) {
+                    const userText = `Modif. por: ${statusInfo.user}`;
+                    const justificacionIcon = justification ? ' 💬' : '';
+                    userInfo.textContent = userText + justificacionIcon;
+                } else if (justification) {
+                    userInfo.textContent = 'Tiene justificación 💬';
+                }
+
+
+                contentWrapper.appendChild(nombre);
+                contentWrapper.appendChild(detailsWrapper);
+                contentWrapper.appendChild(userInfo);
+
+                const actionButtons = document.createElement('div');
+                actionButtons.className = 'flex items-center gap-2 flex-shrink-0';
+
+                const approveBtn = document.createElement('button');
+                approveBtn.innerHTML = '✓';
+                approveBtn.className = 'bg-green-500 text-white font-bold w-8 h-8 rounded-full hover:bg-green-600 transition-colors flex items-center justify-center';
+                approveBtn.title = 'Aprobar';
+                approveBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    setTramiteStatus(tramiteId, 'aprobado');
+                };
+
+                const rejectBtn = document.createElement('button');
+                rejectBtn.innerHTML = '✗';
+                rejectBtn.className = 'bg-red-500 text-white font-bold w-8 h-8 rounded-full hover:bg-red-600 transition-colors flex items-center justify-center';
+                rejectBtn.title = 'Desaprobar';
+                rejectBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    setTramiteStatus(tramiteId, 'desaprobado');
+                };
+
+                const justifyBtn = document.createElement('button');
+                justifyBtn.innerHTML = '✏️';
+                justifyBtn.className = 'bg-slate-400 text-white font-bold w-8 h-8 rounded-full hover:bg-slate-500 transition-colors flex items-center justify-center';
+                justifyBtn.title = 'Añadir/Editar Justificación';
+                justifyBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    openJustificationModal(tramiteId);
+                };
+
+                actionButtons.appendChild(approveBtn);
+                actionButtons.appendChild(rejectBtn);
+                actionButtons.appendChild(justifyBtn);
+                
+                div.appendChild(contentWrapper);
+                div.appendChild(actionButtons);
+                
+                listaContainer.appendChild(div);
+            });
+        }
+
+        function updateTotals(tramitesToShow) {
+            totalCount.textContent = tramitesToShow.length;
+            updateKpis(tramitesToShow);
+        }
+
+        function updateKpis(data) {
+            const counts = groupDataForChart(data, 'tipo').labels.reduce((acc, label, index) => {
+                acc[label] = groupDataForChart(data, 'tipo').data[index];
+                return acc;
+            }, {});
+            
+            if (!kpiContainer) return;
+            kpiContainer.innerHTML = '';
+            
+            const orderedTypes = ['Registro', 'Servicio', 'Permiso', 'Declaracion', 'Obligacion'];
+            orderedTypes.forEach(type => {
+                const count = counts[type] || 0;
+                const kpiItem = document.createElement('div');
+                kpiItem.className = `${kpiColors[type] || kpiColors['Otros']} p-4 rounded-xl shadow-md`;
+                kpiItem.innerHTML = `
+                    <p class="text-sm font-medium opacity-80">${kpiNames[type] || kpiNames['Otros']}</p>
+                    <div class="flex items-end justify-between mt-1">
+                        <span class="text-3xl font-bold">${count}</span>
+                    </div>
+                `;
+                kpiContainer.appendChild(kpiItem);
+            });
+        }
+
+        function updateProgressDashboard() {
+            const totalTramites = tramites.length;
+            let aprobadosCount = 0;
+            let rechazadosCount = 0;
+
+            for (const id in tramiteStatuses) {
+                const statusInfo = tramiteStatuses[id];
+                if (statusInfo?.status === 'aprobado') {
+                    aprobadosCount++;
+                } else if (statusInfo?.status === 'desaprobado') {
+                    rechazadosCount++;
+                }
+            }
+
+            const totalClasificados = aprobadosCount + rechazadosCount;
+            const porcentajeClasificados = totalTramites > 0 ? (totalClasificados / totalTramites) * 100 : 0;
+            const porcentajeAprobados = totalTramites > 0 ? (aprobadosCount / totalTramites) * 100 : 0;
+            const porcentajeRechazados = totalTramites > 0 ? (rechazadosCount / totalTramites) * 100 : 0;
+
+            progressAprobados.textContent = aprobadosCount;
+            progressRechazados.textContent = rechazadosCount;
+            progressTotal.textContent = totalClasificados;
+            progressMax.textContent = totalTramites;
+            progressPercentage.textContent = `${porcentajeClasificados.toFixed(1)}%`;
+
+            progressBarAprobados.style.width = `${porcentajeAprobados}%`;
+            progressBarRechazados.style.width = `${porcentajeRechazados}%`;
+        }
+
+        function formatTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return `hace ${Math.floor(interval)} años`;
+            interval = seconds / 2592000;
+            if (interval > 1) return `hace ${Math.floor(interval)} meses`;
+            interval = seconds / 86400;
+            if (interval > 1) return `hace ${Math.floor(interval)} días`;
+            interval = seconds / 3600;
+            if (interval > 1) return `hace ${Math.floor(interval)} horas`;
+            interval = seconds / 60;
+            if (interval > 1) return `hace ${Math.floor(interval)} minutos`;
+            return `hace ${Math.floor(seconds)} segundos`;
+        }
+
+        function updateLastChangesLog() {
+            ultimosCambiosContainer.innerHTML = '<p class="text-slate-400 text-sm text-center">No hay cambios recientes.</p>';
+
+            const changes = Object.entries(tramiteStatuses)
+                .filter(([, info]) => info && info.timestamp) // Filtrar por si hay datos sin timestamp
+                .sort(([, a], [, b]) => b.timestamp.toDate() - a.timestamp.toDate()) // Ordenar por fecha
+                .slice(0, 5); // Tomar los últimos 5
+
+            if (changes.length > 0) {
+                ultimosCambiosContainer.innerHTML = ''; // Limpiar el contenedor
+                changes.forEach(([tramiteId, info]) => {
+                    const tramiteIndex = parseInt(tramiteId.split('-')[1]);
+                    const tramite = tramites[tramiteIndex];
+                    if (!tramite) return;
+
+                    const logEntry = document.createElement('div');
+                    logEntry.className = 'text-sm border-b border-slate-100 pb-2';
+                    
+                    const statusText = info.status === 'aprobado' 
+                        ? '<span class="font-bold text-green-600">Verdadero</span>' 
+                        : '<span class="font-bold text-red-600">Falso</span>';
+
+                    logEntry.innerHTML = `
+                        <p class="font-medium text-slate-700">${tramite.nombre}</p>
+                        <p class="text-slate-500">Marcado como ${statusText} por ${info.user}</p>
+                        <p class="text-slate-400 text-xs">${formatTimeAgo(info.timestamp.toDate())}</p>
+                    `;
+                    ultimosCambiosContainer.appendChild(logEntry);
+                });
+            }
+        }
+
+        function groupDataForChart(data, key) {
+            const counts = data.reduce((acc, tramite) => {
+                const group = tramite[key] || 'Sin Clasificar';
+                acc[group] = (acc[group] || 0) + 1;
+                return acc;
+            }, {});
+            const sortedEntries = Object.entries(counts).sort(([,a], [,b]) => b - a);
+            return {
+                labels: sortedEntries.map(entry => entry[0]),
+                data: sortedEntries.map(entry => entry[1])
+            };
+        }
+
+        function updateCharts(filteredData) {
+            Chart.register(ChartDataLabels);
+            const pluginOptions = {
+                datalabels: {
+                    color: (context) => {
+                        const bgColor = context.dataset.backgroundColor[context.dataIndex];
+                        const isLight = ['#FFCC00', '#8DE2D6', '#fef08a', '#60a5fa'].includes(bgColor);
+                        return isLight ? '#153244' : '#ffffff';
+                    },
+                    font: { weight: 'bold', size: 14, family: "'Archivo', sans-serif" },
+                    formatter: (value, context) => {
+                        const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        const percentage = (value / total) * 100;
+                        return percentage >= 1 ? `${Math.round(percentage)}%` : '';
+                    }
+                },
+                legend: { position: 'right', labels: { padding: 15, boxWidth: 12, font: { family: "'Archivo', sans-serif" } } }
+            };
+
+            const jurisdiccionData = groupDataForChart(filteredData, 'jurisdiccion');
+            const ctxJurisdiccion = document.getElementById('chart-jurisdiccion').getContext('2d');
+            if (chartJurisdiccionInstance) chartJurisdiccionInstance.destroy();
+            chartJurisdiccionInstance = new Chart(ctxJurisdiccion, {
+                type: 'doughnut',
+                data: {
+                    labels: jurisdiccionData.labels,
+                    datasets: [{ label: 'Trámites', data: jurisdiccionData.data, backgroundColor: chartColors, borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: pluginOptions, cutout: '60%' }
+            });
+
+            const tipoData = groupDataForChart(filteredData, 'tipo');
+            const ctxTipo = document.getElementById('chart-tipo').getContext('2d');
+            if (chartTipoInstance) chartTipoInstance.destroy();
+            chartTipoInstance = new Chart(ctxTipo, {
+                type: 'doughnut',
+                data: {
+                    labels: tipoData.labels,
+                    datasets: [{ label: 'Cantidad de Trámites', data: tipoData.data, backgroundColor: chartColors.slice().reverse(), borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: pluginOptions, cutout: '60%' }
+            });
+        }
+
+        function applyFilters() {
+            const jurisdiccion = filtroJurisdiccion.value;
+            const tipo = filtroTipo.value;
+            const nombre = filtroNombre.value.toLowerCase().trim();
+            let filtered = tramites;
+            if (jurisdiccion !== 'Todos') filtered = filtered.filter(t => t.jurisdiccion === jurisdiccion);
+            if (tipo !== 'Todos') filtered = filtered.filter(t => t.tipo === tipo);
+            if (nombre) filtered = filtered.filter(t => t.nombre.toLowerCase().includes(nombre));
+            renderList(filtered);
+            updateTotals(filtered);
+            updateCharts(filtered);
+        }
+
+        function listenToChangesHistory() {
+            db.collection("changes")
+              .orderBy("timestamp", "desc")
+              .limit(200) // Limitar a los últimos 200 cambios para no sobrecargar
+              .onSnapshot((snapshot) => {
+                  console.log("Firebase: History data received.");
+                  renderHistory(snapshot.docs);
+              }, (error) => {
+                  console.error("Firebase: Error listening to history collection: ", error);
+              });
+        }
+
+        // --- Funciones para el Modal de Justificación ---
+        function setupJustificationModal() {
+            const justificationModalOverlay = document.getElementById('justification-modal-overlay');
+            const justificationModal = document.getElementById('justification-modal');
+            const justificationSaveButton = document.getElementById('justification-save-button');
+            const justificationCancelButton = document.getElementById('justification-cancel-button');
+
+            justificationCancelButton.addEventListener('click', closeJustificationModal);
+            justificationModalOverlay.addEventListener('click', (e) => {
+                if (e.target === justificationModalOverlay) {
+                    closeJustificationModal();
+                }
+            });
+            justificationSaveButton.addEventListener('click', saveJustification);
+        }
+
+        function openJustificationModal(tramiteId) {
+            const justificationModalOverlay = document.getElementById('justification-modal-overlay');
+            const justificationModal = document.getElementById('justification-modal');
+            const justificationTramiteName = document.getElementById('justification-tramite-name');
+            const justificationTextarea = document.getElementById('justification-textarea');
+
+            const tramiteIndex = parseInt(tramiteId.split('-')[1]);
+            const tramite = tramites[tramiteIndex];
+            const statusInfo = tramiteStatuses[tramiteId];
+
+            justificationModal.dataset.tramiteId = tramiteId;
+            justificationTramiteName.textContent = tramite.nombre;
+            justificationTextarea.value = statusInfo?.justificacion || '';
+            
+            justificationModalOverlay.classList.remove('hidden');
+            justificationModalOverlay.classList.add('flex');
+        }
+
+        function closeJustificationModal() {
+            const justificationModalOverlay = document.getElementById('justification-modal-overlay');
+            const justificationModal = document.getElementById('justification-modal');
+            const justificationTextarea = document.getElementById('justification-textarea');
+
+            justificationModalOverlay.classList.add('hidden');
+            justificationModalOverlay.classList.remove('flex');
+            justificationModal.dataset.tramiteId = '';
+            justificationTextarea.value = '';
+        }
+
+        async function saveJustification() {
+            const justificationModal = document.getElementById('justification-modal');
+            const justificationTextarea = document.getElementById('justification-textarea');
+            const tramiteId = justificationModal.dataset.tramiteId;
+            const justificationText = justificationTextarea.value.trim();
+            const tramiteIndex = parseInt(tramiteId.split('-')[1]);
+            const tramite = tramites[tramiteIndex];
+
+            if (!tramiteId) return;
+
+            const currentStatusInfo = { ...(tramiteStatuses[tramiteId] || {}) };
+            
+            if ((currentStatusInfo.justificacion || '') === justificationText) {
+                closeJustificationModal();
+                return;
+            }
+
+            currentStatusInfo.justificacion = justificationText;
+            currentStatusInfo.user = currentUser;
+            currentStatusInfo.timestamp = firebase.firestore.FieldValue.serverTimestamp();
+
+            try {
+                await statusesDocRef.set({ [tramiteId]: currentStatusInfo }, { merge: true });
+
+                const changesCollection = db.collection("changes");
+                await changesCollection.add({
+                    tramiteId: tramiteId,
+                    tramiteNombre: tramite.nombre,
+                    justificacion: justificationText,
+                    user: currentUser,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                closeJustificationModal();
+            } catch (error) {
+                console.error("Error saving justification: ", error);
+                alert("Error al guardar la justificación. Por favor, inténtalo de nuevo.");
+            }
+        }
+
+        // --- App Initialization ---
+        let currentUser = '';
+
+        const modalOverlay = document.getElementById('welcome-modal-overlay');
+        const startButton = document.getElementById('start-button');
+        const nombreInput = document.getElementById('input-nombre');
+        const jurisInput = document.getElementById('input-jurisdiccion');
+
+        startButton.addEventListener('click', () => {
+            const nombre = nombreInput.value.trim();
+            const juris = jurisInput.value.trim();
+
+            if (!nombre || !juris) {
+                alert('Por favor, completa ambos campos para continuar.');
+                return;
+            }
+
+            currentUser = `${nombre} (${juris})`;
+            modalOverlay.style.display = 'none';
+            initializeAppUI();
+        });
+
+        function initializeAppUI() {
+            populateFilters();
+            applyFilters(); 
+            updateProgressDashboard();
+            updateLastChangesLog();
+            listenToChangesHistory(); // <-- AÑADIDO: Activa el historial general
+            setupJustificationModal(); // <-- AÑADIDO: Configura el modal de justificación
+
+            filtroJurisdiccion.addEventListener('change', applyFilters);
+            filtroTipo.addEventListener('change', applyFilters);
+            filtroNombre.addEventListener('input', applyFilters);
+
+            auth.signInAnonymously()
+                .then(() => {
+                    console.log("Firebase: Signed in anonymously.");
+                    statusesDocRef.onSnapshot((doc) => {
+                        console.log("Firebase: Real-time data received.");
+                        tramiteStatuses = doc.exists ? doc.data() : {};
+                        applyFilters();
+                        updateProgressDashboard();
+                        updateLastChangesLog();
+                    }, (error) => {
+                        console.error("Firebase: Error listening to document: ", error);
+                        alert("Error de conexión con la base de datos en tiempo real.");
+                    });
+                })
+                .catch((error) => {
+                    console.error("Firebase: Anonymous sign-in failed: ", error);
+                    alert("No se pudo autenticar con el servicio. La sincronización en tiempo real no funcionará.");
+                });
+        }
+
+        // --- Funciones para el Historial General ---
+        function renderHistory(changes) {
+            const historyContainer = document.getElementById('historial-container');
+            if (!historyContainer) return;
+
+            historyContainer.innerHTML = '<p class="text-slate-400 text-sm text-center">No hay historial de cambios.</p>';
+
+            if (changes.length > 0) {
+                historyContainer.innerHTML = ''; // Limpiar el contenedor
+                changes.forEach(change => {
+                    const data = change.data();
+                    if (!data.timestamp || !data.timestamp.toDate) return; // Asegurarse que el timestamp es válido
+
+                    const logEntry = document.createElement('div');
+                    logEntry.className = 'text-sm border-b border-slate-100 pb-3';
+
+                    let statusText = '';
+                    if (data.newStatus === 'aprobado') {
+                        statusText = 'marcado como <span class="font-bold text-green-600">Verdadero</span>';
+                    } else if (data.newStatus === 'desaprobado') {
+                        statusText = 'marcado como <span class="font-bold text-red-600">Falso</span>';
+                    } else if (data.justificacion) {
+                        statusText = `justificación actualizada: <em class="text-slate-500">"${data.justificacion.substring(0, 40)}..."</em>`;
+                    } else {
+                        statusText = 'actualizado';
+                    }
+
+                    logEntry.innerHTML = `
+                        <p class="font-medium text-slate-700">${data.tramiteNombre || 'Trámite no encontrado'}</p>
+                        <p class="text-slate-600">Fue ${statusText} por <strong>${data.user || 'Usuario desconocido'}</strong></p>
+                        <p class="text-slate-400 text-xs">${formatTimeAgo(data.timestamp.toDate())}</p>
+                    `;
+                    historyContainer.appendChild(logEntry);
+                });
+            }
+        }
+
+        function listenToChangesHistory() {
+            db.collection("changes")
+              .orderBy("timestamp", "desc")
+              .limit(200) // Limitar a los últimos 200 cambios para no sobrecargar
+              .onSnapshot((snapshot) => {
+                  console.log("Firebase: History data received.");
+                  renderHistory(snapshot.docs);
+              }, (error) => {
+                  console.error("Firebase: Error listening to history collection: ", error);
+              });
+        }
+    });
+    </script>
+    <!-- Modal de Justificación -->
+    <div id="justification-modal-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden items-center justify-center">
+        <div id="justification-modal" class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-lg">
+            <h3 class="text-xl font-bold text-[#153244] mb-2">Añadir/Editar Justificación</h3>
+            <p id="justification-tramite-name" class="text-slate-600 mb-4"></p>
+            <textarea id="justification-textarea" class="w-full h-40 rounded-lg border-slate-300 shadow-sm focus:border-[#153244] focus:ring-[#8DE2D6] p-3" placeholder="Escribe tu justificación aquí..."></textarea>
+            <div class="flex justify-end gap-4 mt-6">
+                <button id="justification-cancel-button" class="text-slate-600 font-bold py-2 px-4 rounded-lg hover:bg-slate-100 transition-colors">Cancelar</button>
+                <button id="justification-save-button" class="bg-[#153244] text-white font-bold py-2 px-5 rounded-lg hover:bg-opacity-90 transition-colors">Guardar</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

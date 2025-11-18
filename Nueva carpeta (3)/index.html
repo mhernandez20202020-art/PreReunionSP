@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILENCIO POSITIVO</title>
+    <!-- Script de Tailwind CSS para el estilo --><script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Carga de tipografía Archivo (Manual de Marca) --><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Definición de variables de color (Manual GCBA - Pantallas) */
+        :root {
+            --azul-oscuro: #153244;
+            --cyan: #8DE2D6;
+            --amarillo: #FFCC00;
+            --off-white: #FCFCFC;
+            --gris: #3C3C3B;
+        }
+
+        /* Aplicamos la fuente Archivo como base */
+        body {
+            font-family: 'Archivo', sans-serif;
+            background-color: var(--cyan); /* Fondo principal en Cyan para contraste */
+        }
+        
+        .bg-primary { background-color: var(--azul-oscuro); }
+        .text-primary { color: var(--azul-oscuro); }
+        .bg-accent-cyan { background-color: var(--cyan); }
+        .text-off-white { color: var(--off-white); }
+
+        /* Estilos base para botones */
+        .btn-base {
+            padding: 1rem 1.5rem; /* Ajustado el padding para uniformidad */
+            border-radius: 0.5rem;
+            font-weight: 700; /* Archivo Bold */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: block; /* Hacemos que sea un bloque para ocupar todo el ancho disponible */
+            text-align: center;
+            width: 100%; /* Ocupa el ancho completo del contenedor flex-col/flex-row */
+            /* white-space: nowrap; Se elimina para permitir que el texto se ajuste si es necesario */
+        }
+        .btn-base:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Variante Cyan (Color de acento 2) - Texto en Azul Oscuro */
+        .btn-cyan {
+            background-color: var(--cyan);
+            color: var(--azul-oscuro);
+        }
+        .btn-cyan:hover {
+            background-color: #7AD0C5; /* Un tono más oscuro de Cyan */
+        }
+
+        /* Variante Amarillo (Color de acento 1) - Texto en Azul Oscuro */
+        .btn-yellow {
+            background-color: var(--amarillo);
+            color: var(--azul-oscuro);
+        }
+        .btn-yellow:hover {
+            background-color: #E6B800; /* Un tono más oscuro de Amarillo */
+        }
+        
+        /* Variante Principal (Azul Oscuro) - Texto en Blanco */
+        .btn-primary {
+            background-color: var(--azul-oscuro);
+            color: var(--off-white);
+            border: 2px solid var(--amarillo); /* Borde amarillo para destacarlo */
+        }
+        .btn-primary:hover {
+            background-color: #0A1E2B; /* Un tono más oscuro de Azul */
+        }
+        
+        /* Contenedor central */
+        .card-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px; /* Padding para evitar pegarse a los bordes en móviles */
+        }
+    
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        
+        <div class="bg-primary p-8 md:p-12 rounded-2xl shadow-xl max-w-lg w-full">
+            <div class="text-center">
+                <h1 class="text-5xl font-extrabold mb-6 uppercase" style="color: var(--amarillo);">
+                    SILENCIO POSITIVO
+                </h1>
+                
+                <!-- Logo de SECLYT --><div class="mb-8">
+                    <!-- Agregado bg-white p-2 rounded-lg para que el logo azul se vea sobre fondo azul -->
+                    <img 
+                        src="https://i.ibb.co/tgCCqnK/logo-ba-ciudad-seclyt-azul.png"
+                        alt="Logo SECLYT"
+                        class="mx-auto bg-white p-2 rounded-lg"
+                        style="max-width: 200px;"
+                        onerror="this.style.display='none';"
+                    >
+                </div>
+
+                <!-- SUBTÍTULO --><p class="text-off-white text-lg mb-10 font-light">
+                    Portal unificado de insumos para el análisis del instituto del Silencio Positivo.
+                </p>
+                
+                <!-- Grupo de botones ajustado para ser uniforme y responsive --><div class="flex flex-col gap-4 justify-center">
+                    
+                    <!-- Botón 1: Infografía (Se mantiene) --><a 
+                        href="infografia.html"
+                        class="btn-base btn-cyan">
+                        Infografía General
+                    </a>
+                    
+                    <!-- Botón 2: Dashboard al 6/11/25 (Se mantiene) --><a 
+                        href="plazos.html"
+                        class="btn-base btn-yellow">
+                        Dashboard al 6/11/25
+                    </a>
+                    
+                    <!-- NUEVO BOTÓN: Trámites Candidatos a Silencio Positivo --><a 
+                        href="candidatos.html"
+                        class="btn-base btn-primary">
+                        Trámites Candidatos a Silencio Positivo
+                    </a>
+                </div>
+                
+                <footer class="mt-12">
+                    <p class="text-sm text-off-white opacity-70">
+                        Desarrollado según Manual de Marca GCBA.
+                    </p>
+                </footer>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

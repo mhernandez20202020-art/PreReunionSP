@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Interactivo de Trámites RIUT (Corregido y Final)</title>
+    
+    <!-- Tipografía del Manual de Marca (Archivo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Librerías para Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    
+    <style>
+        /* Paleta de Colores del Manual de Marca GCBA para CSS */
+        :root {
+            --azul-oscuro: #153244;
+            --amarillo: #FFCC00;
+            --cyan: #8DE2D6;
+            --off-white: #FCFCFC;
+            --gris: #3C3C3B;
+            --blanco: #ffffff;
+            --fondo-general: #f4f6f9;
+            --borde: #dee2e6;
+        }
+
+        body {
+            font-family: 'Archivo', sans-serif;
+            background-color: var(--fondo-general);
+            color: var(--gris);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        header img {
+            height: 60px;
+        }
+        header h1 {
+            color: var(--azul-oscuro);
+            font-weight: 700;
+            margin: 0;
+            text-align: center;
+        }
+        .card {
+            background-color: var(--blanco);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--borde);
+            padding: 25px;
+            text-align: center;
+        }
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .kpi-card h3 {
+            margin: 0 0 10px 0;
+            color: var(--gris);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+        .kpi-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--azul-oscuro);
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .title {
+            color: var(--azul-oscuro);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .filter-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #jurisdiction-filter {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--borde);
+            font-family: 'Archivo', sans-serif;
+            font-size: 1rem;
+            background-color: var(--blanco);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            border: 1px solid var(--borde);
+            text-align: left;
+        }
+        th {
+            background-color: var(--azul-oscuro);
+            color: var(--blanco);
+            font-weight: 700;
+        }
+        tr:nth-child(even) {
+            background-color: var(--off-white);
+        }
+        @media (min-width: 900px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="full-width">
+            <img src="https://i.ibb.co/tgCCqnK/logo-ba-ciudad-seclyt-azul.png" alt="Logo BA Ciudad">
+            <h1>Dashboard de Análisis de Trámites RIUT</h1>
+        </header>
+
+        <section class="kpi-container full-width">
+            <div class="card kpi-card"><h3>Total de Trámites</h3><p class="number">1,413</p></div>
+            <div class="card kpi-card"><h3>Trámites Analizados</h3><p class="number">1086</p></div>
+            <div class="card kpi-card"><h3>Pendientes de Análisis</h3><p class="number">327</p></div>
+        </section>
+
+        <section class="card">
+             <h2 class="title">Estado General del Análisis</h2>
+            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+        </section>
+
+        <section class="card interactive-section">
+            <h2 id="interactive-chart-title" class="title">Desglose de Trámites Analizados (Total)</h2>
+            <div class="filter-container">
+                <label for="jurisdiction-filter"><strong>Filtrar por Jurisdicción:</strong></label>
+                <select id="jurisdiction-filter"></select>
+            </div>
+            <div class="chart-container"><canvas id="interactiveChart"></canvas></div>
+        </section>
+
+        <section class="card full-width">
+             <h2 class="title">Tabla de Datos Detallada</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Jurisdicción</th>
+                        <th>Sin Analizar</th>
+                        <th>Eliminar Trámite</th>
+                        <th>Mantener</th>
+                        <th>Silencio Positivo</th>
+                        <th>Total Analizado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>AJG</td><td>0</td><td>0</td><td>103</td><td>0</td><td>103</td></tr>
+                    <tr><td>AVJG</td><td>13</td><td>13</td><td>75</td><td>5</td><td>93</td></tr>
+                    <tr><td>JGM</td><td>6</td><td>2</td><td>61</td><td>2</td><td>65</td></tr>
+                    <tr><td>MDEC</td><td>0</td><td>7</td><td>18</td><td>0</td><td>25</td></tr>
+                    <tr><td>MEGC</td><td>0</td><td>3</td><td>79</td><td>0</td><td>82</td></tr>
+                    <tr><td>MEPHU</td><td>5</td><td>14</td><td>49</td><td>0</td><td>63</td></tr>
+                    <tr><td>MHyF</td><td>5</td><td>1</td><td>153</td><td>0</td><td>154</td></tr>
+                    <tr><td>MINF</td><td>45</td><td>2</td><td>113</td><td>2</td><td>117</td></tr>
+                    <tr><td>MJUS</td><td>5</td><td>1</td><td>94</td><td>6</td><td>101</td></tr>
+                    <tr><td>MSEG</td><td>2</td><td>1</td><td>23</td><td>0</td><td>24</td></tr>
+                    <tr><td>MSGC</td><td>4</td><td>1</td><td>33</td><td>0</td><td>34</td></tr>
+                    <tr><td>SECGVC</td><td>242</td><td>1</td><td>21</td><td>0</td><td>22</td></tr>
+                    <tr><td>MCGC</td><td>0</td><td>0</td><td>114</td><td>0</td><td>114</td></tr>
+                    <tr><td>MDHyH</td><td>0</td><td>0</td><td>89</td><td>0</td><td>89</td></tr>
+                    <tr><th>TOTAL</th><th>327</th><th>46</th><th>1025</th><th>15</th><th>1086</th></tr>
+                </tbody>
+            </table>
+             <small style="text-align: left; display: block; margin-top: 10px;"></small>
+        </section>
+    </div>
+
+<script>
+    // --- DATOS ---
+    const jurisdictionData = {
+        'TODAS': { 'Mantener': 1025, 'Eliminar': 46, 'Silencio Positivo': 15 },
+        'AJG': { 'Mantener': 103, 'Eliminar': 0, 'Silencio Positivo': 0 },
+        'AVJG': { 'Mantener': 75, 'Eliminar': 13, 'Silencio Positivo': 5 },
+        'JGM': { 'Mantener': 61, 'Eliminar': 2, 'Silencio Positivo': 2 },
+        'MDEC': { 'Mantener': 18, 'Eliminar': 7, 'Silencio Positivo': 0 },
+        'MEGC': { 'Mantener': 79, 'Eliminar': 3, 'Silencio Positivo': 0 },
+        'MEPHU': { 'Mantener': 49, 'Eliminar': 14, 'Silencio Positivo': 0 },
+        'MHyF': { 'Mantener': 153, 'Eliminar': 1, 'Silencio Positivo': 0 },
+        'MINF': { 'Mantener': 113, 'Eliminar': 2, 'Silencio Positivo': 2 },
+        'MJUS': { 'Mantener': 94, 'Eliminar': 1, 'Silencio Positivo': 6 },
+        'MSEG': { 'Mantener': 23, 'Eliminar': 1, 'Silencio Positivo': 0 },
+        'MSGC': { 'Mantener': 33, 'Eliminar': 1, 'Silencio Positivo': 0 },
+        'SECGVC': { 'Mantener': 21, 'Eliminar': 1, 'Silencio Positivo': 0 },
+        'MCGC': { 'Mantener': 114, 'Eliminar': 0, 'Silencio Positivo': 0 },
+        'MDHyH': { 'Mantener': 89, 'Eliminar': 0, 'Silencio Positivo': 0 }
+    };
+
+    // Colores como códigos hexadecimales directos
+    const COLOR_MANTENER = '#8DE2D6'; // Cyan
+    const COLOR_ELIMINAR = '#E57373'; // Rojo suave complementario
+    const COLOR_SILENCIO = '#FFCC00'; // Amarillo
+    const COLOR_ANALIZADOS = '#00A3E0'; // Azul brillante
+    const COLOR_PENDIENTES = '#BDBDBD'; // Gris neutral
+    const COLOR_BLANCO = '#ffffff';
+
+    const labelsAnalizados = ['Mantener', 'Eliminar', 'Silencio Positivo'];
+    const colorsAnalizados = [COLOR_MANTENER, COLOR_ELIMINAR, COLOR_SILENCIO];
+
+    // --- CONFIGURACIÓN GENERAL DE GRÁFICOS ---
+    Chart.register(ChartDataLabels);
+    Chart.defaults.font.family = "'Archivo', sans-serif";
+    Chart.defaults.plugins.datalabels.color = COLOR_BLANCO;
+    Chart.defaults.plugins.datalabels.textShadowBlur = 4;
+    Chart.defaults.plugins.datalabels.textShadowColor = 'rgba(0, 0, 0, 0.4)';
+    Chart.defaults.plugins.datalabels.font = { weight: 'bold', size: 14 };
+    Chart.defaults.plugins.datalabels.formatter = (value, ctx) => {
+        if (value === 0) return '';
+        let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+        if (sum === 0) return '';
+        let percentage = (value * 100 / sum).toFixed(1) + '%';
+        return `${value}\n(${percentage})`;
+    };
+
+    // Función para generar leyendas con valores (total por categoría)
+    function generateLegendLabels(chart) {
+        const original = Chart.defaults.plugins.legend.labels.generateLabels;
+        const labels = original.call(this, chart);
+        labels.forEach(label => {
+            const dataset = chart.data.datasets[0];
+            const value = dataset.data[label.datasetIndex];
+            if (chart.data.labels[label.datasetIndex]) {
+                label.text = `${chart.data.labels[label.datasetIndex]}: ${value}`;
+            }
+        });
+        return labels;
+    }
+
+    // --- GRÁFICO 1: ESTADO GENERAL ---
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const statusChart = new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Analizados', 'Pendientes de Análisis'],
+            datasets: [{
+                data: [1086, 327],
+                backgroundColor: [COLOR_ANALIZADOS, COLOR_PENDIENTES],
+                borderColor: COLOR_BLANCO,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { generateLabels: generateLegendLabels }
+                }
+            }
+        }
+    });
+
+    // --- GRÁFICO 2: INTERACTIVO POR JURISDICCIÓN ---
+    const interactiveCtx = document.getElementById('interactiveChart').getContext('2d');
+    const interactiveChart = new Chart(interactiveCtx, {
+        type: 'pie',
+        data: {
+            labels: labelsAnalizados,
+            datasets: [{
+                data: Object.values(jurisdictionData['TODAS']),
+                backgroundColor: colorsAnalizados,
+                borderColor: COLOR_BLANCO,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { generateLabels: generateLegendLabels }
+                }
+            }
+        }
+    });
+
+    // --- LÓGICA DEL FILTRO ---
+    const filter = document.getElementById('jurisdiction-filter');
+    const interactiveTitle = document.getElementById('interactive-chart-title');
+    const allJurisdictions = ['TODAS', 'AJG', 'AVJG', 'JGM', 'MDEC', 'MDHyH', 'MEGC', 'MEPHU', 'MHyF', 'MINF', 'MJUS', 'MSEG', 'MSGC', 'MCGC', 'SECGVC'];
+
+    allJurisdictions.forEach(jurisdiction => {
+        const option = document.createElement('option');
+        option.value = jurisdiction;
+        option.textContent = jurisdiction;
+        filter.appendChild(option);
+    });
+
+    filter.addEventListener('change', (event) => {
+        const selected = event.target.value;
+        interactiveChart.data.datasets[0].data = Object.values(jurisdictionData[selected]);
+        interactiveChart.update();
+        
+        interactiveTitle.textContent = (selected === 'TODAS') 
+            ? 'Desglose de Trámites Analizados (Total)' 
+            : `Desglose de Trámites Analizados (${selected})`;
+    });
+</script>
+</body>
+</html>

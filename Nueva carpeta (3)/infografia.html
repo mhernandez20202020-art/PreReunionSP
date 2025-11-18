@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía: Silencio Administrativo Positivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* GCBA Brand Colors */
+        :root {
+            --gcba-blue: #153244;
+            --gcba-yellow: #FFCC00;
+            --gcba-cyan: #8DE2D6;
+            --gcba-gray: #3C3C3B;
+            --gcba-offwhite: #FCFCFC;
+        }
+        /* GCBA Brand Font */
+        body {
+            font-family: 'Archivo', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .step {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .step-active {
+            background-color: var(--gcba-yellow) !important;
+            color: var(--gcba-blue) !important;
+            transform: scale(1.05);
+            border-color: var(--gcba-blue);
+        }
+        .step-active .step-number {
+             background-color: var(--gcba-blue);
+             color: var(--gcba-yellow);
+        }
+        .step-content {
+            display: none;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .step-content-active {
+            display: block;
+            max-height: 500px; /* Adjust as needed */
+        }
+        h1, h2, h3 {
+            color: var(--gcba-blue);
+        }
+        .text-brand-blue { color: var(--gcba-blue); }
+        .text-brand-yellow { color: var(--gcba-yellow); }
+        .text-brand-cyan { color: var(--gcba-cyan); }
+        .bg-brand-blue { background-color: var(--gcba-blue); }
+        .bg-brand-yellow { background-color: var(--gcba-yellow); }
+        .bg-brand-cyan { background-color: var(--gcba-cyan); }
+
+        /* --- Animation Styles --- */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .animated-icon {
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .card:hover .icon-question { transform: rotate(15deg) scale(1.1); }
+        .card:hover .icon-checkmark { transform: scale(1.2); }
+        .card:hover .icon-lock { transform: rotate(-10deg) scale(1.1); }
+        .card:hover .icon-warning { animation: shake 0.5s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            20% { transform: translateX(-4px) rotate(-3deg); }
+            40% { transform: translateX(4px) rotate(3deg); }
+            60% { transform: translateX(-4px) rotate(-3deg); }
+            80% { transform: translateX(4px) rotate(3deg); }
+        }
+
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Header Bar -->
+    <div class="bg-brand-yellow p-3"></div>
+
+    <div class="container mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in-section">
+            <h1 class="text-4xl md:text-5xl font-bold">Silencio Administrativo Positivo</h1>
+            <p class="mt-4 text-lg text-gray-600">Un mecanismo para dar certeza al ciudadano frente a la administración.</p>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 fade-in-section">
+            <!-- Card: ¿Qué es? -->
+            <div class="card p-6">
+                <div class="flex items-center mb-4">
+                    <svg class="w-10 h-10 text-brand-cyan mr-4 animated-icon icon-question" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0108 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2222 8.06342C14.6856 8.60533 14.9504 9.2915 14.98 10C14.98 11.4 13.48 12.2 12.5 12.5" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16H12.01" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <h2 class="text-2xl font-bold">¿Qué es?</h2>
+                </div>
+                <p class="text-gray-700">Es un mecanismo legal por el cual, si el Estado no responde a un trámite en el plazo establecido, se considera que la respuesta es <strong>"sí" (aprobatoria)</strong>.</p>
+                <p class="mt-2 text-gray-700">Su objetivo es evitar la "parálisis" de los expedientes y otorgar mayor certeza jurídica al ciudadano.</p>
+            </div>
+
+            <!-- Card: ¿A qué trámites aplica? -->
+            <div class="card p-6">
+                <div class="flex items-center mb-4">
+                     <svg class="w-10 h-10 text-brand-cyan mr-4 animated-icon icon-checkmark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12L11 14L15 10" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <h2 class="text-2xl font-bold">¿A qué trámites aplica?</h2>
+                </div>
+                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                    <li><strong>Universo:</strong> Autorizaciones del Estado (habilitaciones, inscripciones, certificados).</li>
+                    <li><strong>Condición:</strong> Debe ser una facultad <strong>reglada</strong>, sin discrecionalidad del funcionario.</li>
+                    <li><strong>Ejemplo:</strong> Si se cumplen los requisitos para una actividad económica, el Estado debe aprobarla. Si no lo hace, opera el silencio positivo.</li>
+                </ul>
+            </div>
+
+            <!-- Card: Limitaciones -->
+            <div class="card p-6 bg-yellow-50">
+                <div class="flex items-center mb-4">
+                   <svg class="w-10 h-10 text-brand-yellow mr-4 animated-icon icon-warning" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.29 3.86L1.82 18C1.62348 18.3583 1.52136 18.761 1.52382 19.168C1.52628 19.575 1.63311 19.9753 1.83216 20.328C2.03121 20.6808 2.31686 20.9751 2.65913 21.1824C3.00141 21.3896 3.38814 21.5039 3.78 21.5H20.22C20.6119 21.5039 20.9986 21.3896 21.3409 21.1824C21.6831 20.9751 21.9688 20.6808 22.1678 20.328C22.3669 19.9753 22.4737 19.575 22.4762 19.168C22.4786 18.761 22.3765 18.3583 22.18 18L13.71 3.86C13.5113 3.50499 13.226 3.20873 12.8844 3.00161C12.5427 2.79449 12.1573 2.68115 11.765 2.68115C11.3727 2.68115 10.9873 2.79449 10.6456 3.00161C10.304 3.20873 10.0187 3.50499 9.82 3.86H10.29Z" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9V13" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17H12.01" stroke="#153244" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <h2 class="text-2xl font-bold">Limitaciones</h2>
+                </div>
+                <p class="text-gray-700">El silencio positivo <strong>no aplica</strong> cuando:</p>
+                <ul class="list-disc list-inside space-y-2 mt-2 text-gray-700">
+                    <li>Hay riesgo o afectación a personas, bienes públicos/privados o al interés colectivo (ej: seguridad, salud, ambiente).</li>
+                    <li>Se requiere un análisis previo complejo.</li>
+                    <li>El trámite está mal presentado (oficina incorrecta o requisitos incompletos). En este caso, se suspende el plazo hasta la subsanación.</li>
+                </ul>
+            </div>
+            
+            <!-- Card: Declaración Jurada -->
+            <div class="card p-6 bg-brand-blue text-white">
+                <div class="flex items-center mb-4">
+                    <svg class="w-10 h-10 text-brand-cyan mr-4 animated-icon icon-lock" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 11H5C3.89543 11 3 11.8954 3 13V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V13C21 11.8954 20.1046 11 19 11Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 11V7C7 5.67392 7.52678 4.40215 8.46447 3.46447C9.40215 2.52678 10.6739 2 12 2C13.3261 2 14.5979 2.52678 15.5355 3.46447C16.4732 4.40215 17 5.67392 17 7V11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <h2 class="text-2xl font-bold text-white">Declaración Jurada y Nulidad</h2>
+                </div>
+                <p>El trámite debe incluir una DDJJ. Si el interesado actúa con <strong>mala fe o presenta documentos falsos</strong>, el acto obtenido por silencio positivo es <strong>nulo</strong> y la Administración debe revocarlo.</p>
+            </div>
+        </div>
+
+        <!-- Section: Aplicación Práctica -->
+        <section class="mt-16 fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-8">Aplicación Práctica: Paso a Paso</h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start">
+                    <!-- Steps navigation -->
+                    <div id="steps-nav" class="w-full md:w-1/3 space-y-2 mb-6 md:mb-0 md:mr-6">
+                        <div id="step-nav-1" class="step step-active flex items-center p-3 bg-white rounded-lg shadow-sm" onclick="showStep(1)">
+                             <span class="step-number flex items-center justify-center w-8 h-8 rounded-full bg-brand-cyan text-brand-blue font-bold mr-4">1</span>
+                             <span class="font-semibold">Inicio del Trámite</span>
+                        </div>
+                        <div id="step-nav-2" class="step flex items-center p-3 bg-white rounded-lg shadow-sm" onclick="showStep(2)">
+                             <span class="step-number flex items-center justify-center w-8 h-8 rounded-full bg-brand-cyan text-brand-blue font-bold mr-4">2</span>
+                             <span class="font-semibold">Plazo para Resolver</span>
+                        </div>
+                        <div id="step-nav-3" class="step flex items-center p-3 bg-white rounded-lg shadow-sm" onclick="showStep(3)">
+                             <span class="step-number flex items-center justify-center w-8 h-8 rounded-full bg-brand-cyan text-brand-blue font-bold mr-4">3</span>
+                             <span class="font-semibold">Pronto Despacho</span>
+                        </div>
+                        <div id="step-nav-4" class="step flex items-center p-3 bg-white rounded-lg shadow-sm" onclick="showStep(4)">
+                             <span class="step-number flex items-center justify-center w-8 h-8 rounded-full bg-brand-cyan text-brand-blue font-bold mr-4">4</span>
+                             <span class="font-semibold">Configuración</span>
+                        </div>
+                    </div>
+                    <!-- Steps content -->
+                    <div class="w-full md:w-2/3">
+                        <div id="step-content-1" class="step-content step-content-active card p-6"><h3 class="font-bold text-xl mb-2">1. Inicio del Trámite</h3><p>El ciudadano presenta la solicitud ante la repartición correspondiente, cumpliendo con todos los requisitos formales y de fondo exigidos.</p></div>
+                        <div id="step-content-2" class="step-content card p-6"><h3 class="font-bold text-xl mb-2">2. Plazo para Resolver</h3><p>La administración tiene un plazo para emitir una resolución. Este puede ser <strong>específico</strong> (indicado en la norma del trámite) o, en su defecto, se aplica el plazo <strong>genérico de 60 días</strong>.</p></div>
+                        <div id="step-content-3" class="step-content card p-6"><h3 class="font-bold text-xl mb-2">3. Falta de Respuesta y Pronto Despacho</h3><p>Si el plazo se vence sin respuesta, el ciudadano puede presentar un pedido de <strong>"pronto despacho"</strong>. Esto es una intimación formal para que la administración se expida.</p></div>
+                        <div id="step-content-4" class="step-content card p-6"><h3 class="font-bold text-xl mb-2">4. Configuración del Silencio</h3><p>Si transcurren <strong>30 días más</strong> desde la presentación del pronto despacho sin obtener respuesta, el silencio positivo se configura automáticamente. Esto equivale a una <strong>resolución aprobatoria</strong>. La persona puede pedir la emisión del certificado, autorización o inscripción en un máximo de 15 días.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section: Pasos a Seguir -->
+        <section class="mt-16 bg-brand-blue rounded-2xl p-8 fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-8 text-white">Pasos para su Implementación</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center text-white">
+                <div class="p-4"><div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-cyan mx-auto mb-4"><svg class="w-8 h-8 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div><h3 class="font-semibold">Decreto Reglamentario</h3><p class="text-sm opacity-80 mt-1">El Jefe de Gobierno emite el decreto que activa el mecanismo.</p></div>
+                <div class="p-4"><div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-cyan mx-auto mb-4"><svg class="w-8 h-8 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.124-1.282-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.124-1.282.356-1.857m0 0a3.001 3.001 0 015.652 0M17 18.143a3.001 3.001 0 01-5.652 0m-4.288 0A3.001 3.001 0 017 15c0-1.657 1.343-3 3-3s3 1.343 3 3a3.001 3.001 0 01-1.356 2.643M17 18.143V15c0-1.657-1.343-3-3-3s-3 1.343-3 3a3.001 3.001 0 011.356 2.643m4.288 0A3.001 3.001 0 0117 15c0-1.657-1.343-3-3-3s-3 1.343-3 3"></path></svg></div><h3 class="font-semibold">Mesa de Trabajo</h3><p class="text-sm opacity-80 mt-1">Coordinada por Jefatura de Gabinete, cada Ministerio propone un listado de trámites que JGM aprueba.</p></div>
+                <div class="p-4"><div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-cyan mx-auto mb-4"><svg class="w-8 h-8 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg></div><h3 class="font-semibold">Adaptación Digital</h3><p class="text-sm opacity-80 mt-1">SECIDT adapta las plataformas (TAD, etc.) para gestionar los trámites con silencio positivo.</p></div>
+                <div class="p-4"><div class="flex items-center justify-center h-16 w-16 rounded-full bg-brand-cyan mx-auto mb-4"><svg class="w-8 h-8 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M4 4l5 5M20 20l-5-5M4 20l5-5M20 4l-5 5"></path></svg></div><h3 class="font-semibold">Actualización</h3><p class="text-sm opacity-80 mt-1">El listado de trámites se revisa y ajusta regularmente (anual/bienal).</p></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // --- Step navigation logic ---
+        function showStep(stepNumber) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('step-content-active'));
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('step-active'));
+            document.getElementById(`step-content-${stepNumber}`).classList.add('step-content-active');
+            document.getElementById(`step-nav-${stepNumber}`).classList.add('step-active');
+        }
+
+        // --- Scroll animation logic ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            const elementsToAnimate = document.querySelectorAll('.fade-in-section');
+            elementsToAnimate.forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
+
